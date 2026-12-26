@@ -1,0 +1,68 @@
+{
+  "name": "seo-indexing-loop",
+  "goal": "Generate and verify structured SEO metadata and schema markup for high-priority pages before human gate publish.",
+  "stop": {
+    "maxWallMinutes": 60,
+    "maxUsd": 5,
+    "noProgressSteps": 3
+  },
+  "loops": [
+    {
+      "id": "generate-verify",
+      "nodes": ["implement", "verify"],
+      "maxAttempts": 3,
+      "restarts": []
+    }
+  ],
+  "nodes": [
+    {
+      "id": "plan",
+      "dependsOn": [],
+      "owns": ["seo-spec.json"],
+      "closer": "human",
+      "irreversible": false,
+      "doneWhen": "Target URLs and keyword targets defined in seo-spec.json"
+    },
+    {
+      "id": "fetch_target",
+      "dependsOn": ["plan"],
+      "owns": ["target_data.json"],
+      "closer": "script",
+      "irreversible": false,
+      "doneWhen": "Target page HTML/data fetched and saved to target_data.json"
+    },
+    {
+      "id": "implement",
+      "dependsOn": ["fetch_target"],
+      "owns": ["generated_schema.json"],
+      "closer": "model",
+      "irreversible": false,
+      "doneWhen": "Valid JSON-LD schema markup and meta tags generated for all target URLs"
+    },
+    {
+      "id": "verify",
+      "dependsOn": ["implement"],
+      "owns": [],
+      "verifies": ["implement"],
+      "closer": "script",
+      "irreversible": false,
+      "doneWhen": "Deterministic validator confirms 100% valid schema, no 404s, character bounds pass"
+    },
+    {
+      "id": "publish",
+      "dependsOn": ["verify"],
+      "owns": ["public/seo/"],
+      "closer": "human",
+      "irreversible": true,
+      "doneWhen": "Operator approves changes and pushes to production"
+    },
+    {
+      "id": "settle_ledger",
+      "dependsOn": ["publish"],
+      "owns": ["ledger/"],
+      "closer": "script",
+      "irreversible": false,
+      "doneWhen": "Caduceus ledger settlement recorded with exact cost and latency"
+    }
+  ]
+}
